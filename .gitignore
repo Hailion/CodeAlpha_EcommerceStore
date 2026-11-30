@@ -19,6 +19,7 @@ manage.py_backup
 
 # Environment variables
 .env
+.env.*
 
 # IDE
 .vscode/
@@ -28,3 +29,11 @@ manage.py_backup
 .DS_Store
 Thumbs.db
 "@ | Set-Content .gitignore
+
+# Temporary backups
+config_backup/
+manage.py_backup
+products_old/
+accounts_old/
+cart_old/
+orders_old/
