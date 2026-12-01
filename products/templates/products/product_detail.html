@@ -1,0 +1,48 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product.name }}</title>
+
+    <link rel="stylesheet" href="{% static 'products/css/style.css' %}">
+</head>
+<body>
+
+    <header class="header">
+        <h1>Our Store</h1>
+    </header>
+
+    <main class="container">
+
+        <a href="{% url 'products:product_list' %}" class="back-link">
+            &larr; Back to Products
+        </a>
+
+        <div class="product-detail">
+
+            {% if product.image %}
+                <img
+                    src="{{ product.image.url }}"
+                    alt="{{ product.name }}"
+                >
+            {% endif %}
+
+            <h1>{{ product.name }}</h1>
+
+            <p>Category: {{ product.category.name }}</p>
+
+            <p>{{ product.description }}</p>
+
+            <p class="price">{{ product.price }} ETB</p>
+
+            <p>Available Stock: {{ product.stock }}</p>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

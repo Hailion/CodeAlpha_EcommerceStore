@@ -1,0 +1,79 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Products</title>
+    <link rel="stylesheet" href="{% static 'products/css/style.css' %}">
+</head>
+<body>
+
+    <header class="header">
+        <h1>Our Products</h1>
+    </header>
+
+    <main class="container">
+        <form method="GET" class="search-form">
+            <input
+                type="text"
+                name="q"
+                placeholder="Search products..."
+                value="{{ search_query }}"
+            >
+            {% if selected_category %}
+                <input type="hidden" name="category" value="{{ selected_category }}">
+            {% endif %}
+            <button type="submit">Search</button>
+        </form>
+
+        <div class="categories">
+            <a
+                href="{% url 'products:product_list' %}"
+                class="{% if not selected_category %}active{% endif %}"
+            >
+                All Products
+            </a>
+
+            {% for category in categories %}
+                <a
+                    href="?category={{ category.slug }}"
+                    class="{% if selected_category == category.slug %}active{% endif %}"
+                >
+                    {{ category.name }}
+                </a>
+            {% endfor %}
+        </div>
+
+        {% if products %}
+            <div class="product-grid">
+
+                {% for product in products %}
+                    <div class="product-card">
+
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                        {% endif %}
+
+                        <h2>
+                            <a href="{% url 'products:product_detail' product.slug %}">
+                                {{ product.name }}
+                            </a>
+                        </h2>
+
+                        <p>Category: {{ product.category.name }}</p>
+                        <p class="price">{{ product.price }} ETB</p>
+                        <p>Stock: {{ product.stock }}</p>
+
+                    </div>
+                {% endfor %}
+
+            </div>
+        {% else %}
+            <p>No products available.</p>
+        {% endif %}
+
+    </main>
+
+</body>
+</html>
