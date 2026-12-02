@@ -29,6 +29,8 @@ A full-stack e-commerce web application developed as part of the **CodeAlpha Ful
 - Calculate individual product subtotals.
 - Calculate the overall cart total.
 - Preserve cart contents across page refreshes and browser tabs.
+- Automatically adjust quantities when product stock decreases.
+- Remove unavailable or out-of-stock products from the cart.
 
 ## Planned Features
 

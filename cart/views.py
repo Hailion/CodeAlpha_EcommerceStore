@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from products.models import Product
 from django.views.decorators.http import require_POST
 
+@require_POST
 def add_to_cart(request, product_id):
     product = get_object_or_404(
         Product,
@@ -36,7 +37,17 @@ def cart_detail(request):
     total = 0
 
     for product in products:
-        quantity = cart[str(product.id)]
+        product_id = str(product.id)
+        quantity = cart[product_id]
+
+        if not product.is_available or product.stock == 0:
+            del cart[product_id]
+            continue
+
+        if quantity > product.stock:
+            quantity = product.stock
+            cart[product_id] = quantity
+
         subtotal = product.price * quantity
 
         cart_items.append({
@@ -46,6 +57,7 @@ def cart_detail(request):
         })
 
         total += subtotal
+        request.session["cart"] = cart
 
     return render(
         request,
@@ -82,6 +94,19 @@ def update_cart(request, product_id):
         return redirect("cart:cart_detail")
 
     cart[product_id] = quantity
+    request.session["cart"] = cart
+
+    return redirect("cart:cart_detail")
+
+@require_POST
+def remove_from_cart(request, product_id):
+    cart = request.session.get("cart", {})
+
+    product_id = str(product_id)
+
+    if product_id in cart:
+        del cart[product_id]
+
     request.session["cart"] = cart
 
     return redirect("cart:cart_detail")
