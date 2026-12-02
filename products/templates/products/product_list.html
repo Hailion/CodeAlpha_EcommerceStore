@@ -63,6 +63,10 @@
 
                         <p>Category: {{ product.category.name }}</p>
                         <p class="price">{{ product.price }} ETB</p>
+                        <form method="POST" action="{% url 'cart:add_to_cart' product.id %}">
+                            {% csrf_token %}
+                            <button type="submit">Add to Cart</button>
+                        </form>
                         <p>Stock: {{ product.stock }}</p>
 
                     </div>
