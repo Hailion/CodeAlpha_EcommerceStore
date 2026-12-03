@@ -10,8 +10,25 @@
 <body>
 
     <header class="header">
-        <h1>Our Products</h1>
-    </header>
+    <h1>Our Products</h1>
+
+    <nav>
+        {% if user.is_authenticated %}
+            <span>Welcome, {{ user.username }}!</span>
+
+            <a href="{% url 'cart:cart_detail' %}">Shopping Cart</a>
+
+            <form method="POST" action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button type="submit">Logout</button>
+            </form>
+        {% else %}
+            <a href="{% url 'accounts:login' %}">Login</a>
+            <a href="{% url 'accounts:register' %}">Register</a>
+            <a href="{% url 'cart:cart_detail' %}">Shopping Cart</a>
+        {% endif %}
+    </nav>
+</header>
 
     <main class="container">
         <form method="GET" class="search-form">
