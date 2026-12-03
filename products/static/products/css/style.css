@@ -204,3 +204,84 @@ body {
     border-radius: 6px;
     max-width: 450px;
 }
+
+
+/* My Orders Table */
+
+.orders-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    margin: 25px 0;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.orders-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.orders-table thead {
+    background-color: #1e293b;
+    color: white;
+}
+
+.orders-table th {
+    padding: 16px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.orders-table td {
+    padding: 16px 20px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 14px;
+}
+
+.orders-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.orders-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.order-status {
+    display: inline-block;
+    padding: 4px 12px;
+    background-color: #e2e8f0;
+    color: #1e293b;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.order-details-link {
+    display: inline-block;
+    padding: 7px 14px;
+    background-color: #1e293b;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 13px;
+    transition: background-color 0.2s ease;
+}
+
+.order-details-link:hover {
+    background-color: #334155;
+}
+
+/* Mobile table layout */
+@media (max-width: 600px) {
+    .orders-table {
+        min-width: 650px;
+    }
+
+    .orders-table th,
+    .orders-table td {
+        padding: 12px 14px;
+    }
+}

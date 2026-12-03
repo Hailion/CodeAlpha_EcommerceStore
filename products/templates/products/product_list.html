@@ -17,6 +17,7 @@
             <span>Welcome, {{ user.username }}!</span>
 
             <a href="{% url 'cart:cart_detail' %}">Shopping Cart</a>
+            <a href="{% url 'orders:order_history' %}">My Orders</a>
 
             <form method="POST" action="{% url 'accounts:logout' %}">
                 {% csrf_token %}
