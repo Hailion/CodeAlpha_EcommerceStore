@@ -48,6 +48,9 @@
             {% endfor %}
 
             <h3>Total: {{ total }} ETB</h3>
+            <a href="{% url 'orders:checkout' %}" class="btn">
+                Proceed to Checkout
+            </a>
 
         {% else %}
             <p>Your shopping cart is empty.</p>

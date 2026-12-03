@@ -1,0 +1,44 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | CodeAlpha Store</title>
+    <link rel="stylesheet" href="{% static 'products/css/style.css' %}">
+</head>
+<body>
+
+    <header class="header">
+        <h1>Checkout</h1>
+        <nav>
+            <a href="{% url 'products:product_list' %}">Continue Shopping</a>
+            <a href="{% url 'cart:cart_detail' %}">Shopping Cart</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h2>Order Summary</h2>
+
+        {% for item in cart_items %}
+            <div class="cart-item">
+                <h3>{{ item.product.name }}</h3>
+                <p>Price: {{ item.product.price }} ETB</p>
+                <p>Quantity: {{ item.quantity }}</p>
+                <p>Subtotal: {{ item.subtotal }} ETB</p>
+            </div>
+        {% endfor %}
+
+        <h3>Total: {{ total_amount }} ETB</h3>
+
+        <p>Logged in as: {{ request.user.username }}</p>
+
+        <form method="POST">
+            {% csrf_token %}
+            <button type="submit" class="btn">Place Order</button>
+        </form>
+    </main>
+
+</body>
+</html>

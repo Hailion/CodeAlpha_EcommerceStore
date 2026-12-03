@@ -1,0 +1,42 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmation | CodeAlpha Store</title>
+    <link rel="stylesheet" href="{% static 'products/css/style.css' %}">
+</head>
+<body>
+    <header class="header">
+        <h1>Order Confirmation</h1>
+        <nav>
+            <a href="{% url 'products:product_list' %}">Continue Shopping</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h2>Thank you for your order!</h2>
+
+        <p>Order Number: #{{ order.id }}</p>
+        <p>Status: {{ order.get_status_display }}</p>
+        <p>Total: {{ order.total_amount }} ETB</p>
+        <p>Date: {{ order.created_at }}</p>
+
+        <h3>Items Purchased</h3>
+
+        {% for item in order.items.all %}
+            <div class="cart-item">
+                <h4>{{ item.product.name }}</h4>
+                <p>Price: {{ item.price }} ETB</p>
+                <p>Quantity: {{ item.quantity }}</p>
+                <p>Subtotal: {{ item.subtotal }} ETB</p>
+            </div>
+        {% endfor %}
+
+        <a href="{% url 'products:product_list' %}" class="btn">
+            Continue Shopping
+        </a>
+    </main>
+</body>
+</html>
