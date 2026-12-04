@@ -10,4 +10,9 @@ urlpatterns = [
         views.product_detail,
         name="product_detail"
     ),
+    path(
+    "product/<slug:slug>/review/",
+    views.submit_review,
+    name="submit_review"
+    ),
 ]
