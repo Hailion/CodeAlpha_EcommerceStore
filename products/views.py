@@ -67,6 +67,7 @@ def product_detail(request, slug):
 
         has_purchased = OrderItem.objects.filter(
             order__user=request.user,
+            order__status="completed",
             product=product
         ).exists()
 
@@ -97,6 +98,7 @@ def submit_review(request, slug):
 
     has_purchased = OrderItem.objects.filter(
         order__user=request.user,
+        order__status="completed",
         product=product
     ).exists()
 
