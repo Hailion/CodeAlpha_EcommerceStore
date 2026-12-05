@@ -25,6 +25,7 @@ A full-stack e-commerce web application developed as part of the **CodeAlpha Ful
 - Store cart data using Django sessions.
 - Increase product quantities.
 - Update product quantities.
+- Remove individual products from the shopping cart.
 - Validate quantities against available stock.
 - Calculate individual product subtotals.
 - Calculate the overall cart total.
@@ -32,37 +33,51 @@ A full-stack e-commerce web application developed as part of the **CodeAlpha Ful
 - Automatically adjust quantities when product stock decreases.
 - Remove unavailable or out-of-stock products from the cart.
 
-## Planned Features
+### User Authentication
+- User registration.
+- User login and logout.
+- Authentication-protected checkout and order pages.
 
-- User registration and authentication.
-- Remove products from the shopping cart.
-- Order placement and processing.
-- Order history and management.
+### Order Management
+- Place orders through checkout.
+- Validate product availability and stock before checkout.
+- Automatically reduce product stock after successful order placement.
+- Display order confirmation.
+- View customer order history.
+- Manage order statuses through Django Admin:
+  - Pending
+  - Processing
+  - Completed
+  - Cancelled
+
+### Product Reviews and Ratings
+- Submit product ratings from 1 to 5 stars.
+- Write customer product reviews.
+- Allow customers to update their existing reviews.
+- Restrict customers to one review per product.
+- Allow reviews only for products purchased through completed orders.
+- Display customer reviews, average ratings, and total review counts.
+- Manage reviews through Django Admin.
 
 ## Getting Started
 
 ### 1. Clone the Repository
 
-```bash
+```powershell
 git clone https://github.com/Hailion/CodeAlpha_EcommerceStore.git
 cd CodeAlpha_EcommerceStore
 ```
 
 ### 2. Create and Activate a Virtual Environment
 
-```bash
-python -m venv .venv
-```
-
-On Windows PowerShell:
-
 ```powershell
+python -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
 ### 3. Install Dependencies
 
-```bash
+```powershell
 python -m pip install -r requirements.txt
 ```
 
@@ -78,19 +93,19 @@ Create a PostgreSQL database and database user. Update your `.env` configuration
 
 ### 6. Apply Database Migrations
 
-```bash
+```powershell
 python manage.py migrate
 ```
 
 ### 7. Create an Admin Account
 
-```bash
+```powershell
 python manage.py createsuperuser
 ```
 
 ### 8. Start the Development Server
 
-```bash
+```powershell
 python manage.py runserver
 ```
 
@@ -102,11 +117,19 @@ Access the Django administration panel at:
 
 `http://127.0.0.1:8000/admin/`
 
+## Running Tests
+
+Run the automated test suite using:
+
+```powershell
+python manage.py test
+```
+
 ## Project Status
 
 **In Development**
 
-The product storefront and basic session-based shopping cart are implemented. Additional e-commerce functionality is planned.
+The product storefront, shopping cart, user authentication, order management, checkout, customer order history, and product review functionality are implemented.
 
 ## Author
 
