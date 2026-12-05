@@ -5,123 +5,197 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ product.name }}</title>
+    <title>{{ product.name }} | Our Store</title>
     <link rel="stylesheet" href="{% static 'products/css/style.css' %}">
 </head>
 <body>
 
     <header class="header">
         <h1>Our Store</h1>
+        <a href="{% url 'products:product_list' %}" class="header-link">
+            Continue Shopping
+        </a>
     </header>
 
-    <main class="container">
+    <main class="container product-page">
+
         <a href="{% url 'products:product_list' %}" class="back-link">
             &larr; Back to Products
         </a>
 
-        <div class="product-detail">
-            {% if product.image %}
-                <img src="{{ product.image.url }}" alt="{{ product.name }}">
-            {% endif %}
+        <section class="product-detail-layout">
 
-            <h1>{{ product.name }}</h1>
-            <p>Category: {{ product.category.name }}</p>
-            <p>{{ product.description }}</p>
-            <p class="price">{{ product.price }} ETB</p>
-            <p>Available Stock: {{ product.stock }}</p>
+            <div class="product-media">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}"
+                         alt="{{ product.name }}"
+                         class="product-detail-image">
+                {% else %}
+                    <div class="product-image-placeholder">
+                        No image available
+                    </div>
+                {% endif %}
+            </div>
 
-            <hr>
+            <div class="product-info">
+                <p class="product-category">
+                    {{ product.category.name }}
+                </p>
 
-            <section class="reviews-section">
+                <h1>{{ product.name }}</h1>
+
+                <p class="product-description">
+                    {{ product.description }}
+                </p>
+
+                <p class="product-detail-price">
+                    {{ product.price }} ETB
+                </p>
+
+                <p class="product-stock">
+                    {% if product.stock > 0 %}
+                        {{ product.stock }} items available
+                    {% else %}
+                        Currently out of stock
+                    {% endif %}
+                </p>
+            </div>
+
+        </section>
+
+        <section class="reviews-section">
+
+            <div class="section-heading">
                 <h2>Customer Reviews</h2>
+                <p>Feedback from customers who ordered this product.</p>
+            </div>
 
-                {% if total_reviews > 0 %}
-                    <div class="rating-summary">
-                        <h3>{{ average_rating|floatformat:1 }} / 5</h3>
-                        <p>
-                            Based on {{ total_reviews }} review{{ total_reviews|pluralize }}
+            {% if total_reviews > 0 %}
+                <div class="rating-summary">
+                    <div class="rating-score">
+                        {{ average_rating|floatformat:1 }}
+                        <span>/ 5</span>
+                    </div>
+                    <div>
+                        <p class="rating-label">Average Rating</p>
+                        <p class="rating-count">
+                            {{ total_reviews }} review{{ total_reviews|pluralize }}
                         </p>
                     </div>
+                </div>
+            {% else %}
+                <div class="empty-reviews">
+                    <h3>No reviews yet</h3>
+                    <p>Be the first to share your experience with this product.</p>
+                </div>
+            {% endif %}
+
+            <div class="reviews-list">
+
+                {% for review in reviews %}
+                    <article class="review-card">
+
+                        <div class="review-card-header">
+                            <div>
+                                <h3>{{ review.user.username }}</h3>
+                                <small>
+                                    Posted {{ review.created_at|date:"M d, Y" }}
+                                    {% if review.updated_at != review.created_at %}
+                                        · Edited
+                                    {% endif %}
+                                </small>
+                            </div>
+
+                            <div class="review-stars"
+                                 aria-label="{{ review.rating }} out of 5 stars">
+                                {% for star in "12345" %}
+                                    {% if forloop.counter <= review.rating %}
+                                        <span aria-hidden="true">★</span>
+                                    {% else %}
+                                        <span class="empty-star" aria-hidden="true">★</span>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <p class="review-comment">
+                            {{ review.comment|linebreaksbr }}
+                        </p>
+
+                    </article>
+                {% endfor %}
+
+            </div>
+
+            <div class="review-form-card">
+
+                <h2>
+                    {% if user_review %}
+                        Update Your Review
+                    {% else %}
+                        Write a Review
+                    {% endif %}
+                </h2>
+
+                {% if user.is_authenticated %}
+
+                    {% if has_purchased %}
+
+                        <p class="form-description">
+                            Share your experience with this product.
+                        </p>
+
+                        <form method="POST"
+                              action="{% url 'products:submit_review' product.slug %}">
+                            {% csrf_token %}
+
+                            <div class="form-group">
+                                <label for="{{ review_form.rating.id_for_label }}">
+                                    Your Rating
+                                </label>
+                                {{ review_form.rating }}
+                                {{ review_form.rating.errors }}
+                            </div>
+
+                            <div class="form-group">
+                                <label for="{{ review_form.comment.id_for_label }}">
+                                    Your Review
+                                </label>
+                                {{ review_form.comment }}
+                                {{ review_form.comment.errors }}
+                            </div>
+
+                            <button type="submit" class="btn">
+                                {% if user_review %}
+                                    Update Review
+                                {% else %}
+                                    Submit Review
+                                {% endif %}
+                            </button>
+                        </form>
+
+                    {% else %}
+
+                        <p class="review-notice">
+                            You need an order containing this product before
+                            you can submit a review.
+                        </p>
+
+                    {% endif %}
+
                 {% else %}
-                    <p>No reviews yet. Be the first to review this product.</p>
+
+                    <p class="review-notice">
+                        <a href="{% url 'accounts:login' %}">Log in</a>
+                        to write a review.
+                    </p>
+
                 {% endif %}
 
-                <div class="reviews-list">
-                    {% for review in reviews %}
-                        <article class="review-item">
-                            <h4>{{ review.user.username }}</h4>
+            </div>
 
-                            <p>
-                                <strong>Rating:</strong>
-                                {{ review.rating }} / 5
-                            </p>
+        </section>
 
-                            <p>{{ review.comment|linebreaksbr }}</p>
-
-                            <small>
-                                Posted {{ review.created_at|date:"M d, Y" }}
-                                {% if review.updated_at != review.created_at %}
-                                    (Edited)
-                                {% endif %}
-                            </small>
-                        </article>
-                        <hr>
-                    {% empty %}
-                        <p>No customer reviews yet.</p>
-                    {% endfor %}
-                </div>
-
-                <div class="review-form-section">
-                    <h3>
-                        {% if user_review %}
-                            Update Your Review
-                        {% else %}
-                            Write a Review
-                        {% endif %}
-                    </h3>
-
-                    {% if user.is_authenticated %}
-                        {% if has_purchased %}
-                            <form method="POST"
-                                  action="{% url 'products:submit_review' product.slug %}">
-                                {% csrf_token %}
-
-                                <div class="form-group">
-                                    <label for="{{ review_form.rating.id_for_label }}">
-                                        Rating
-                                    </label>
-                                    {{ review_form.rating }}
-                                    {{ review_form.rating.errors }}
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="{{ review_form.comment.id_for_label }}">
-                                        Your Review
-                                    </label>
-                                    {{ review_form.comment }}
-                                    {{ review_form.comment.errors }}
-                                </div>
-
-                                <button type="submit" class="btn">
-                                    {% if user_review %}
-                                        Update Review
-                                    {% else %}
-                                        Submit Review
-                                    {% endif %}
-                                </button>
-                            </form>
-                        {% else %}
-                            <p>You must purchase this product before reviewing it.</p>
-                        {% endif %}
-                    {% else %}
-                        <p>
-                            <a href="{% url 'accounts:login' %}">Log in</a>
-                            to write a review.
-                        </p>
-                    {% endif %}
-                </div>
-            </section>
-        </div>
     </main>
 
 </body>
