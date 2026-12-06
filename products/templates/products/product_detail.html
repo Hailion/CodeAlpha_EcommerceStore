@@ -1,27 +1,78 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ product.name }} | Our Store</title>
+    <meta name="theme-color" content="#f8f6f2">
+    <title>{{ product.name }} | CodeAlpha Store</title>
     <link rel="stylesheet" href="{% static 'products/css/style.css' %}">
 </head>
 <body>
 
-    <header class="header">
-        <h1>Our Store</h1>
-        <a href="{% url 'products:product_list' %}" class="header-link">
-            Continue Shopping
-        </a>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{% url 'products:product_list' %}">
+                <span class="brand-mark" aria-hidden="true">CA</span>
+                <span class="brand-lockup">
+                    <span class="brand-name">CodeAlpha</span>
+                    <span class="brand-sub">Store</span>
+                </span>
+            </a>
+
+            <nav class="primary-nav" aria-label="Primary">
+                <a class="nav-link is-active" href="{% url 'products:product_list' %}">Shop</a>
+                {% if user.is_authenticated %}
+                    <a class="nav-link" href="{% url 'orders:order_history' %}">My Orders</a>
+                {% endif %}
+            </nav>
+
+            <div class="header-actions">
+                {% if user.is_authenticated %}
+                    <span class="user-chip">Hi, {{ user.username }}</span>
+                    <form method="POST" action="{% url 'accounts:logout' %}" class="logout-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-ghost btn-sm">Log out</button>
+                    </form>
+                {% else %}
+                    <a class="nav-action" href="{% url 'accounts:login' %}">Log in</a>
+                    <a class="btn btn-primary btn-sm header-register" href="{% url 'accounts:register' %}">Register</a>
+                {% endif %}
+
+                <a class="cart-button" href="{% url 'cart:cart_detail' %}">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true" focusable="false">
+                        <path d="M6 8h12l-1 12H7L6 8Z"></path>
+                        <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
+                    </svg>
+                    <span class="cart-label">Cart</span>
+                </a>
+            </div>
+        </div>
     </header>
 
-    <main class="container product-page">
+    <main class="container page" id="main">
 
-        <a href="{% url 'products:product_list' %}" class="back-link">
-            &larr; Back to Products
-        </a>
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'products:product_list' %}">Shop</a>
+            <span class="sep" aria-hidden="true">/</span>
+            <a href="{% url 'products:product_list' %}?category={{ product.category.slug }}">
+                {{ product.category.name }}
+            </a>
+            <span class="sep" aria-hidden="true">/</span>
+            <span class="current">{{ product.name }}</span>
+        </nav>
+
+        {% if messages %}
+            <div class="flash-stack" role="status">
+                {% for message in messages %}
+                    <p class="flash flash-{{ message.tags|default:'info' }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
 
         <section class="product-detail-layout">
 
@@ -44,86 +95,156 @@
 
                 <h1>{{ product.name }}</h1>
 
+                {% if total_reviews > 0 %}
+                    <p class="product-rating-inline">
+                        <span class="rating-badge">
+                            {{ average_rating|floatformat:1 }}<span>/5</span>
+                        </span>
+                        <a href="#reviews">
+                            {{ total_reviews }} review{{ total_reviews|pluralize }}
+                        </a>
+                    </p>
+                {% endif %}
+
                 <p class="product-description">
                     {{ product.description }}
                 </p>
 
-                <p class="product-detail-price">
-                    {{ product.price }} ETB
-                </p>
+                <div class="purchase-panel">
+                    <div class="price-row">
+                        <p class="product-detail-price">
+                            {{ product.price }} <span class="currency">ETB</span>
+                        </p>
 
-                <p class="product-stock">
+                        <p class="stock-indicator {% if product.stock > 0 %}in-stock{% else %}out-of-stock{% endif %}">
+                            <span class="dot" aria-hidden="true"></span>
+                            {% if product.stock > 0 %}
+                                {{ product.stock }} items available
+                            {% else %}
+                                Currently out of stock
+                            {% endif %}
+                        </p>
+                    </div>
+
                     {% if product.stock > 0 %}
-                        {{ product.stock }} items available
+                        <form method="POST" action="{% url 'cart:add_to_cart' product.id %}" class="add-to-cart-form">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary btn-lg btn-block">Add to Cart</button>
+                        </form>
                     {% else %}
-                        Currently out of stock
+                        <button type="button" class="btn btn-primary btn-lg btn-block" disabled>Out of stock</button>
                     {% endif %}
-                </p>
+
+                    <ul class="assurance-list">
+                        <li>
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                                 aria-hidden="true" focusable="false">
+                                <path d="M20 6 9 17l-5-5"></path>
+                            </svg>
+                            Secure checkout
+                        </li>
+                        <li>
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                                 aria-hidden="true" focusable="false">
+                                <path d="M20 6 9 17l-5-5"></path>
+                            </svg>
+                            Verified customer reviews
+                        </li>
+                        <li>
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                                 aria-hidden="true" focusable="false">
+                                <path d="M20 6 9 17l-5-5"></path>
+                            </svg>
+                            Track every order in your account
+                        </li>
+                    </ul>
+                </div>
             </div>
 
         </section>
 
-        <section class="reviews-section">
+        <section class="reviews-section" id="reviews">
 
-            <div class="section-heading">
-                <h2>Customer Reviews</h2>
-                <p>Feedback from customers who ordered this product.</p>
+            <div class="reviews-header">
+                <div class="section-heading">
+                    <p class="eyebrow">Feedback</p>
+                    <h2>Customer Reviews</h2>
+                    <p>Feedback from customers who ordered this product.</p>
+                </div>
+
+                <p class="reviews-count-pill">
+                    {{ total_reviews }} review{{ total_reviews|pluralize }}
+                </p>
             </div>
 
-            {% if total_reviews > 0 %}
-                <div class="rating-summary">
-                    <div class="rating-score">
-                        {{ average_rating|floatformat:1 }}
-                        <span>/ 5</span>
-                    </div>
-                    <div>
-                        <p class="rating-label">Average Rating</p>
-                        <p class="rating-count">
-                            {{ total_reviews }} review{{ total_reviews|pluralize }}
-                        </p>
-                    </div>
-                </div>
-            {% else %}
-                <div class="empty-reviews">
-                    <h3>No reviews yet</h3>
-                    <p>Be the first to share your experience with this product.</p>
-                </div>
-            {% endif %}
+            <div class="reviews-grid">
 
-            <div class="reviews-list">
-
-                {% for review in reviews %}
-                    <article class="review-card">
-
-                        <div class="review-card-header">
-                            <div>
-                                <h3>{{ review.user.username }}</h3>
-                                <small>
-                                    Posted {{ review.created_at|date:"M d, Y" }}
-                                    {% if review.updated_at != review.created_at %}
-                                        · Edited
-                                    {% endif %}
-                                </small>
-                            </div>
-
-                            <div class="review-stars"
-                                 aria-label="{{ review.rating }} out of 5 stars">
-                                {% for star in "12345" %}
-                                    {% if forloop.counter <= review.rating %}
-                                        <span aria-hidden="true">★</span>
-                                    {% else %}
-                                        <span class="empty-star" aria-hidden="true">★</span>
-                                    {% endif %}
-                                {% endfor %}
-                            </div>
+                <div>
+                    {% if total_reviews > 0 %}
+                        <div class="rating-summary">
+                            <p class="rating-score">
+                                {{ average_rating|floatformat:1 }}
+                                <span>/ 5</span>
+                            </p>
+                            <p class="rating-label">Average Rating</p>
+                            <p class="rating-count">
+                                {{ total_reviews }} review{{ total_reviews|pluralize }}
+                            </p>
+                            <p class="rating-note">
+                                Only customers with a completed order for this product can
+                                leave a rating.
+                            </p>
                         </div>
+                    {% else %}
+                        <div class="empty-reviews">
+                            <h3>No reviews yet</h3>
+                            <p>Be the first to share your experience with this product.</p>
+                        </div>
+                    {% endif %}
+                </div>
 
-                        <p class="review-comment">
-                            {{ review.comment|linebreaksbr }}
-                        </p>
+                <div class="reviews-list">
 
-                    </article>
-                {% endfor %}
+                    {% for review in reviews %}
+                        <article class="review-card">
+
+                            <div class="review-card-header">
+                                <div class="review-author">
+                                    <span class="review-avatar" aria-hidden="true">{{ review.user.username|first|upper }}</span>
+                                    <div>
+                                        <h3>{{ review.user.username }}</h3>
+                                        <small>
+                                            Posted {{ review.created_at|date:"M d, Y" }}
+                                            {% if review.updated_at != review.created_at %}
+                                                &middot; Edited
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                </div>
+
+                                <div class="review-stars"
+                                     aria-label="{{ review.rating }} out of 5 stars">
+                                    {% for star in "12345" %}
+                                        {% if forloop.counter <= review.rating %}
+                                            <span aria-hidden="true">&#9733;</span>
+                                        {% else %}
+                                            <span class="empty-star" aria-hidden="true">&#9733;</span>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <p class="review-comment">
+                                {{ review.comment|linebreaksbr }}
+                            </p>
+
+                        </article>
+                    {% endfor %}
+
+                </div>
 
             </div>
 
@@ -165,7 +286,7 @@
                                 {{ review_form.comment.errors }}
                             </div>
 
-                            <button type="submit" class="btn">
+                            <button type="submit" class="btn btn-primary">
                                 {% if user_review %}
                                     Update Review
                                 {% else %}
@@ -197,6 +318,30 @@
         </section>
 
     </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <a class="footer-logo" href="{% url 'products:product_list' %}">CodeAlpha <span>Store</span></a>
+                <p class="footer-tagline">
+                    A considered collection of quality products, with clear pricing and
+                    reviews from verified customers.
+                </p>
+            </div>
+
+            <nav class="footer-nav" aria-label="Footer">
+                <a href="{% url 'products:product_list' %}">Shop all</a>
+                <a href="{% url 'cart:cart_detail' %}">Cart</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'orders:order_history' %}">My Orders</a>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}">Log in</a>
+                {% endif %}
+            </nav>
+
+            <p class="footer-legal">&copy; {% now "Y" %} CodeAlpha Store. All rights reserved.</p>
+        </div>
+    </footer>
 
 </body>
 </html>
