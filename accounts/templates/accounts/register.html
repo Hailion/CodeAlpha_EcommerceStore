@@ -4,32 +4,148 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create Account</title>
+    <meta name="theme-color" content="#f8f6f2">
+    <title>Create Account | CodeAlpha Store</title>
     <link rel="stylesheet" href="{% static 'products/css/style.css' %}">
 </head>
 <body>
 
-    <header class="header">
-        <h1>Our Store - Create Account</h1>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{% url 'products:product_list' %}">
+                <span class="brand-mark" aria-hidden="true">CA</span>
+                <span class="brand-lockup">
+                    <span class="brand-name">CodeAlpha</span>
+                    <span class="brand-sub">Store</span>
+                </span>
+            </a>
+
+            <nav class="primary-nav" aria-label="Primary">
+                <a class="nav-link" href="{% url 'products:product_list' %}">Shop</a>
+                {% if user.is_authenticated %}
+                    <a class="nav-link" href="{% url 'orders:order_history' %}">My Orders</a>
+                {% endif %}
+            </nav>
+
+            <div class="header-actions">
+                {% if user.is_authenticated %}
+                    <span class="user-chip">Hi, {{ user.username }}</span>
+                    <form method="POST" action="{% url 'accounts:logout' %}" class="logout-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-ghost btn-sm">Log out</button>
+                    </form>
+                {% else %}
+                    <a class="nav-action" href="{% url 'accounts:login' %}">Log in</a>
+                    <a class="btn btn-primary btn-sm header-register" href="{% url 'accounts:register' %}">Register</a>
+                {% endif %}
+
+                <a class="cart-button" href="{% url 'cart:cart_detail' %}">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true" focusable="false">
+                        <path d="M6 8h12l-1 12H7L6 8Z"></path>
+                        <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
+                    </svg>
+                    <span class="cart-label">Cart</span>
+                </a>
+            </div>
+        </div>
     </header>
 
-    <main class="container">
-        <h2>Register</h2>
+    <main class="container page" id="main">
 
-        <form method="POST" class="auth-form">
-            {% csrf_token %}
+        <div class="auth-layout">
 
-            {{ form.as_p }}
+            <aside class="auth-aside" aria-label="What an account includes">
+                <div>
+                    <p class="auth-aside-eyebrow">CodeAlpha Store</p>
+                    <h2>A better way to shop.</h2>
+                    <p>
+                        Create your account to check out faster, follow your orders and
+                        review the products you own.
+                    </p>
+                </div>
 
-            <button type="submit">Create Account</button>
-        </form>
+                <ul class="auth-aside-list">
+                    <li>
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                             aria-hidden="true" focusable="false">
+                            <path d="M20 6 9 17l-5-5"></path>
+                        </svg>
+                        Simple, secure checkout
+                    </li>
+                    <li>
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                             aria-hidden="true" focusable="false">
+                            <path d="M20 6 9 17l-5-5"></path>
+                        </svg>
+                        Clear order status and history
+                    </li>
+                    <li>
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                             aria-hidden="true" focusable="false">
+                            <path d="M20 6 9 17l-5-5"></path>
+                        </svg>
+                        Verified product reviews
+                    </li>
+                </ul>
+            </aside>
 
-        <p>
-            Already have an account?
-            <a href="{% url 'accounts:login' %}">Login here</a>
-        </p>
+            <section class="auth-card">
+
+                <header class="auth-head">
+                    <p class="eyebrow">Get started</p>
+                    <h1>Register</h1>
+                    <p class="auth-sub">Create your account with a username and password.</p>
+                </header>
+
+                <form method="POST" class="auth-form">
+                    {% csrf_token %}
+
+                    {{ form.as_p }}
+
+                    <button type="submit">Create Account</button>
+                </form>
+
+                <p class="auth-footer">
+                    Already have an account?
+                    <a href="{% url 'accounts:login' %}">Login here</a>
+                </p>
+
+            </section>
+
+        </div>
 
     </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <a class="footer-logo" href="{% url 'products:product_list' %}">CodeAlpha <span>Store</span></a>
+                <p class="footer-tagline">
+                    A considered collection of quality products, with clear pricing and
+                    reviews from verified customers.
+                </p>
+            </div>
+
+            <nav class="footer-nav" aria-label="Footer">
+                <a href="{% url 'products:product_list' %}">Shop all</a>
+                <a href="{% url 'cart:cart_detail' %}">Cart</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'orders:order_history' %}">My Orders</a>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}">Log in</a>
+                {% endif %}
+            </nav>
+
+            <p class="footer-legal">&copy; {% now "Y" %} CodeAlpha Store. All rights reserved.</p>
+        </div>
+    </footer>
 
 </body>
 </html>
