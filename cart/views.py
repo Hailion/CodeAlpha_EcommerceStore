@@ -35,6 +35,7 @@ def cart_detail(request):
 
     cart_items = []
     total = 0
+    total_quantity = 0
 
     for product in products:
         product_id = str(product.id)
@@ -57,6 +58,7 @@ def cart_detail(request):
         })
 
         total += subtotal
+        total_quantity += quantity
         request.session["cart"] = cart
 
     return render(
@@ -65,6 +67,7 @@ def cart_detail(request):
         {
             "cart_items": cart_items,
             "total": total,
+            "total_quantity": total_quantity,
         }
     )
 
