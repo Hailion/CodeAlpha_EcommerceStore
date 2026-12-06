@@ -1,44 +1,182 @@
 {% load static %}
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f8f6f2">
     <title>Checkout | CodeAlpha Store</title>
     <link rel="stylesheet" href="{% static 'products/css/style.css' %}">
 </head>
 <body>
 
-    <header class="header">
-        <h1>Checkout</h1>
-        <nav>
-            <a href="{% url 'products:product_list' %}">Continue Shopping</a>
-            <a href="{% url 'cart:cart_detail' %}">Shopping Cart</a>
-        </nav>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{% url 'products:product_list' %}">
+                <span class="brand-mark" aria-hidden="true">CA</span>
+                <span class="brand-lockup">
+                    <span class="brand-name">CodeAlpha</span>
+                    <span class="brand-sub">Store</span>
+                </span>
+            </a>
+
+            <nav class="primary-nav" aria-label="Primary">
+                <a class="nav-link" href="{% url 'products:product_list' %}">Shop</a>
+                {% if user.is_authenticated %}
+                    <a class="nav-link" href="{% url 'orders:order_history' %}">My Orders</a>
+                {% endif %}
+            </nav>
+
+            <div class="header-actions">
+                {% if user.is_authenticated %}
+                    <span class="user-chip">Hi, {{ user.username }}</span>
+                    <form method="POST" action="{% url 'accounts:logout' %}" class="logout-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-ghost btn-sm">Log out</button>
+                    </form>
+                {% else %}
+                    <a class="nav-action" href="{% url 'accounts:login' %}">Log in</a>
+                    <a class="btn btn-primary btn-sm header-register" href="{% url 'accounts:register' %}">Register</a>
+                {% endif %}
+
+                <a class="cart-button" href="{% url 'cart:cart_detail' %}">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true" focusable="false">
+                        <path d="M6 8h12l-1 12H7L6 8Z"></path>
+                        <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
+                    </svg>
+                    <span class="cart-label">Cart</span>
+                </a>
+            </div>
+        </div>
     </header>
 
-    <main class="container">
-        <h2>Order Summary</h2>
+    <main class="container page" id="main">
 
-        {% for item in cart_items %}
-            <div class="cart-item">
-                <h3>{{ item.product.name }}</h3>
-                <p>Price: {{ item.product.price }} ETB</p>
-                <p>Quantity: {{ item.quantity }}</p>
-                <p>Subtotal: {{ item.subtotal }} ETB</p>
+        {% if messages %}
+            <div class="flash-stack" role="status">
+                {% for message in messages %}
+                    <p class="flash flash-{{ message.tags|default:'info' }}">{{ message }}</p>
+                {% endfor %}
             </div>
-        {% endfor %}
+        {% endif %}
 
-        <h3>Total: {{ total_amount }} ETB</h3>
+        <div class="page-head">
+            <div>
+                <p class="eyebrow">Secure checkout</p>
+                <h1>Order Summary</h1>
+                <p class="page-sub">Confirm the items below, then place your order.</p>
+            </div>
+        </div>
 
-        <p>Logged in as: {{ request.user.username }}</p>
+        <div class="checkout-layout">
 
-        <form method="POST">
-            {% csrf_token %}
-            <button type="submit" class="btn">Place Order</button>
-        </form>
+            <section class="panel" aria-label="Items in this order">
+                <div class="panel-head">
+                    <h2>Items</h2>
+                    <span>{{ cart_items|length }} item{{ cart_items|length|pluralize }}</span>
+                </div>
+
+                {% for item in cart_items %}
+                    <article class="checkout-item">
+                        <span class="checkout-item-media">
+                            {% if item.product.image %}
+                                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                            {% else %}
+                                <span class="media-monogram" aria-hidden="true">{{ item.product.name|first|upper }}</span>
+                            {% endif %}
+                        </span>
+
+                        <div>
+                            <p class="checkout-item-name">{{ item.product.name }}</p>
+                            <p class="checkout-item-meta">
+                                Qty {{ item.quantity }} &middot; {{ item.product.price }} ETB each
+                            </p>
+                        </div>
+
+                        <p class="checkout-item-total">{{ item.subtotal }} ETB</p>
+                    </article>
+                {% endfor %}
+            </section>
+
+            <aside class="summary-card" aria-label="Payment summary">
+                <h2>Payment Summary</h2>
+                <p class="summary-caption">Placing the order confirms the total below.</p>
+
+                <div class="summary-rows">
+                    <div class="summary-row">
+                        <span>Items</span>
+                        <span>{{ cart_items|length }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span>{{ total_amount }} ETB</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Logged in as</span>
+                        <span>{{ request.user.username }}</span>
+                    </div>
+                </div>
+
+                <div class="summary-total">
+                    <span class="summary-total-label">Total</span>
+                    <span class="summary-total-value">{{ total_amount }} <span class="currency">ETB</span></span>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary btn-lg btn-block">Place Order</button>
+                </form>
+
+                <p class="summary-note">
+                    Placing the order reserves stock and creates a pending order in your account.
+                </p>
+
+                <div class="summary-links">
+                    <a href="{% url 'cart:cart_detail' %}">Back to cart</a>
+                </div>
+            </aside>
+
+        </div>
+
+        <p class="checkout-note">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true" focusable="false">
+                <rect x="4" y="10" width="16" height="10" rx="2"></rect>
+                <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+            </svg>
+            Your order is submitted over a secure, CSRF-protected connection.
+        </p>
+
     </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <a class="footer-logo" href="{% url 'products:product_list' %}">CodeAlpha <span>Store</span></a>
+                <p class="footer-tagline">
+                    A considered collection of quality products, with clear pricing and
+                    reviews from verified customers.
+                </p>
+            </div>
+
+            <nav class="footer-nav" aria-label="Footer">
+                <a href="{% url 'products:product_list' %}">Shop all</a>
+                <a href="{% url 'cart:cart_detail' %}">Cart</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'orders:order_history' %}">My Orders</a>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}">Log in</a>
+                {% endif %}
+            </nav>
+
+            <p class="footer-legal">&copy; {% now "Y" %} CodeAlpha Store. All rights reserved.</p>
+        </div>
+    </footer>
 
 </body>
 </html>
