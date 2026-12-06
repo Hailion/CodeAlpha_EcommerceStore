@@ -4,98 +4,242 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Our Products</title>
+    <meta name="theme-color" content="#f8f6f2">
+    <title>Shop | CodeAlpha Store</title>
     <link rel="stylesheet" href="{% static 'products/css/style.css' %}">
 </head>
 <body>
 
-    <header class="header">
-    <h1>Our Products</h1>
+    <a class="skip-link" href="#main">Skip to content</a>
 
-    <nav>
-        {% if user.is_authenticated %}
-            <span>Welcome, {{ user.username }}!</span>
-
-            <a href="{% url 'cart:cart_detail' %}">Shopping Cart</a>
-            <a href="{% url 'orders:order_history' %}">My Orders</a>
-
-            <form method="POST" action="{% url 'accounts:logout' %}">
-                {% csrf_token %}
-                <button type="submit">Logout</button>
-            </form>
-        {% else %}
-            <a href="{% url 'accounts:login' %}">Login</a>
-            <a href="{% url 'accounts:register' %}">Register</a>
-            <a href="{% url 'cart:cart_detail' %}">Shopping Cart</a>
-        {% endif %}
-    </nav>
-</header>
-
-    <main class="container">
-        <form method="GET" class="search-form">
-            <input
-                type="text"
-                name="q"
-                placeholder="Search products..."
-                value="{{ search_query }}"
-            >
-            {% if selected_category %}
-                <input type="hidden" name="category" value="{{ selected_category }}">
-            {% endif %}
-            <button type="submit">Search</button>
-        </form>
-
-        <div class="categories">
-            <a
-                href="{% url 'products:product_list' %}"
-                class="{% if not selected_category %}active{% endif %}"
-            >
-                All Products
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{% url 'products:product_list' %}">
+                <span class="brand-mark" aria-hidden="true">CA</span>
+                <span class="brand-lockup">
+                    <span class="brand-name">CodeAlpha</span>
+                    <span class="brand-sub">Store</span>
+                </span>
             </a>
 
-            {% for category in categories %}
-                <a
-                    href="?category={{ category.slug }}"
-                    class="{% if selected_category == category.slug %}active{% endif %}"
-                >
-                    {{ category.name }}
+            <nav class="primary-nav" aria-label="Primary">
+                <a class="nav-link is-active" href="{% url 'products:product_list' %}" aria-current="page">Shop</a>
+                {% if user.is_authenticated %}
+                    <a class="nav-link" href="{% url 'orders:order_history' %}">My Orders</a>
+                {% endif %}
+            </nav>
+
+            <div class="header-actions">
+                {% if user.is_authenticated %}
+                    <span class="user-chip">Hi, {{ user.username }}</span>
+                    <form method="POST" action="{% url 'accounts:logout' %}" class="logout-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-ghost btn-sm">Log out</button>
+                    </form>
+                {% else %}
+                    <a class="nav-action" href="{% url 'accounts:login' %}">Log in</a>
+                    <a class="btn btn-primary btn-sm header-register" href="{% url 'accounts:register' %}">Register</a>
+                {% endif %}
+
+                <a class="cart-button" href="{% url 'cart:cart_detail' %}">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true" focusable="false">
+                        <path d="M6 8h12l-1 12H7L6 8Z"></path>
+                        <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
+                    </svg>
+                    <span class="cart-label">Cart</span>
                 </a>
-            {% endfor %}
-        </div>
-
-        {% if products %}
-            <div class="product-grid">
-
-                {% for product in products %}
-                    <div class="product-card">
-
-                        {% if product.image %}
-                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
-                        {% endif %}
-
-                        <h2>
-                            <a href="{% url 'products:product_detail' product.slug %}">
-                                {{ product.name }}
-                            </a>
-                        </h2>
-
-                        <p>Category: {{ product.category.name }}</p>
-                        <p class="price">{{ product.price }} ETB</p>
-                        <form method="POST" action="{% url 'cart:add_to_cart' product.id %}">
-                            {% csrf_token %}
-                            <button type="submit">Add to Cart</button>
-                        </form>
-                        <p>Stock: {{ product.stock }}</p>
-
-                    </div>
-                {% endfor %}
-
             </div>
-        {% else %}
-            <p>No products available.</p>
+        </div>
+    </header>
+
+    <main class="container page" id="main">
+
+        <section class="hero">
+            <div class="hero-copy">
+                <p class="eyebrow">CodeAlpha Store &middot; Curated collection</p>
+                <h1 class="hero-title">Considered essentials for everyday living.</h1>
+                <p class="hero-lead">
+                    A focused catalogue of quality products with clear pricing, live stock
+                    counts and reviews from customers who actually bought them.
+                </p>
+
+                <form method="GET" class="search-form">
+                    <div class="search-field">
+                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"
+                             aria-hidden="true" focusable="false">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <path d="m20 20-3.6-3.6"></path>
+                        </svg>
+                        <input
+                            type="text"
+                            name="q"
+                            placeholder="Search products..."
+                            value="{{ search_query }}"
+                            aria-label="Search products"
+                        >
+                    </div>
+                    {% if selected_category %}
+                        <input type="hidden" name="category" value="{{ selected_category }}">
+                    {% endif %}
+                    <button type="submit" class="btn btn-primary">Search</button>
+                </form>
+            </div>
+
+            <ul class="hero-points">
+                <li>
+                    <span class="hero-point-index" aria-hidden="true">01</span>
+                    <div>
+                        <strong>Verified reviews</strong>
+                        <span class="hero-point-text">Ratings from customers with a completed order.</span>
+                    </div>
+                </li>
+                <li>
+                    <span class="hero-point-index" aria-hidden="true">02</span>
+                    <div>
+                        <strong>Transparent stock</strong>
+                        <span class="hero-point-text">See exactly how many units are available.</span>
+                    </div>
+                </li>
+                <li>
+                    <span class="hero-point-index" aria-hidden="true">03</span>
+                    <div>
+                        <strong>Order history</strong>
+                        <span class="hero-point-text">Every purchase and status in your account.</span>
+                    </div>
+                </li>
+            </ul>
+        </section>
+
+        {% if messages %}
+            <div class="flash-stack" role="status">
+                {% for message in messages %}
+                    <p class="flash flash-{{ message.tags|default:'info' }}">{{ message }}</p>
+                {% endfor %}
+            </div>
         {% endif %}
 
+        <section class="catalog" aria-labelledby="catalog-title">
+            <div class="catalog-head">
+                <div>
+                    <p class="eyebrow">Browse</p>
+                    <h2 class="section-title" id="catalog-title">
+                        {% if search_query %}
+                            Results for &ldquo;{{ search_query }}&rdquo;
+                        {% else %}
+                            All products
+                        {% endif %}
+                    </h2>
+                </div>
+                <p class="result-meta">
+                    {{ products|length }} product{{ products|length|pluralize }}
+                </p>
+            </div>
+
+            <div class="catalog-toolbar">
+                <div class="categories" role="navigation" aria-label="Product categories">
+                    <a
+                        href="{% url 'products:product_list' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}"
+                        class="category-chip{% if not selected_category %} is-active{% endif %}"
+                    >
+                        All Products
+                    </a>
+
+                    {% for category in categories %}
+                        <a
+                            href="?category={{ category.slug }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+                            class="category-chip{% if selected_category == category.slug %} is-active{% endif %}"
+                        >
+                            {{ category.name }}
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {% if products %}
+                <div class="product-grid">
+
+                    {% for product in products %}
+                        <article class="product-card">
+
+                            <a class="product-card-media" href="{% url 'products:product_detail' product.slug %}">
+                                {% if product.image %}
+                                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                                {% else %}
+                                    <span class="media-monogram" aria-hidden="true">{{ product.name|first|upper }}</span>
+                                {% endif %}
+                            </a>
+
+                            <div class="product-card-body">
+                                <p class="product-card-category">{{ product.category.name }}</p>
+
+                                <h2 class="product-card-title">
+                                    <a href="{% url 'products:product_detail' product.slug %}">
+                                        {{ product.name }}
+                                    </a>
+                                </h2>
+
+                                <div class="product-card-meta">
+                                    <p class="price">{{ product.price }} <span class="currency">ETB</span></p>
+                                    <p class="stock-line">
+                                        <span class="stock-dot" aria-hidden="true"></span>
+                                        {{ product.stock }} in stock
+                                    </p>
+                                </div>
+
+                                <form method="POST" action="{% url 'cart:add_to_cart' product.id %}" class="card-form">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-primary btn-sm btn-block">Add to Cart</button>
+                                </form>
+                            </div>
+
+                        </article>
+                    {% endfor %}
+
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <span class="empty-icon" aria-hidden="true">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <path d="m20 20-3.6-3.6"></path>
+                        </svg>
+                    </span>
+                    <h2>No products available.</h2>
+                    <p>Try a different search term or browse another category to find what you are looking for.</p>
+                    <a class="btn btn-secondary" href="{% url 'products:product_list' %}">View all products</a>
+                </div>
+            {% endif %}
+        </section>
+
     </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <a class="footer-logo" href="{% url 'products:product_list' %}">CodeAlpha <span>Store</span></a>
+                <p class="footer-tagline">
+                    A considered collection of quality products, with clear pricing and
+                    reviews from verified customers.
+                </p>
+            </div>
+
+            <nav class="footer-nav" aria-label="Footer">
+                <a href="{% url 'products:product_list' %}">Shop all</a>
+                <a href="{% url 'cart:cart_detail' %}">Cart</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'orders:order_history' %}">My Orders</a>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}">Log in</a>
+                {% endif %}
+            </nav>
+
+            <p class="footer-legal">&copy; {% now "Y" %} CodeAlpha Store. All rights reserved.</p>
+        </div>
+    </footer>
 
 </body>
 </html>
